@@ -3,8 +3,9 @@
 # counts, and inverts the order)
 import sys
 import math
+from onmt.constants import DefaultTokens
 
-OMIT = ('<unk>', '<s>', '</s>')
+OMIT = (DefaultTokens.UNK, DefaultTokens.BOS, DefaultTokens.EOS)
 
 
 def convert(lines):
