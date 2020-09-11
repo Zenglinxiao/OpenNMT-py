@@ -62,15 +62,15 @@ def _dynamic_transform_opts(parser):
         transform_cls.add_options(parser)
 
 
-def dynamic_preprocess_opts(parser):
-    """All options used in dynamic preprocess."""
+def dynamic_prepare_opts(parser):
+    """Options related to data prepare in dynamic mode."""
     data_config_opts(parser)
     _dynamic_corpus_opts(parser)
     _dynamic_vocab_opts(parser)
     _dynamic_transform_opts(parser)
     parser.add_argument(
-        '--verbose', '-verbose', action="store_true",
-        help="Save transformed sample for each corpus.")
+        '--n_sample', '-n_sample', type=int, default=-1,
+        help="Show this number of transformed samples.")
 
 
 def _train_dynamic_data(parser):
@@ -81,9 +81,10 @@ def _train_dynamic_data(parser):
 
 def dynamic_train_opts(parser):
     """All options used in train."""
-    data_config_opts(parser)
+    # options relate to data preprare
+    dynamic_prepare_opts(parser)
+    # options relate to train
     config_opts(parser)
-    _dynamic_corpus_opts(parser)
     _train_dynamic_data(parser)
     model_opts(parser)
     _train_general_opts(parser)
