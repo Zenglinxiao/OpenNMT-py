@@ -73,7 +73,8 @@ class ParallelCorpusIterator(object):
 
     def _transform(self, stream):
         for item in stream:
-            # item = self.transform.apply(*item, corpus_name=self.cid)
+            # item = self.transform.apply(
+            # *item, is_train=self.infinitely, corpus_name=self.cid)
             item = (*item, self.transform, self.cid)
             if item is not None:
                 yield item
@@ -87,10 +88,12 @@ class ParallelCorpusIterator(object):
             yield (*item, i * stride + offset)
 
     def _iter_corpus(self):
-        corpus_stream = self.corpus.load(stride=self.stride, offset=self.offset)
+        corpus_stream = self.corpus.load(
+            stride=self.stride, offset=self.offset)
         tokenized_corpus = self._tokenize(corpus_stream)
         transformed_corpus = self._transform(tokenized_corpus)
-        indexed_corpus = self._add_index(transformed_corpus, stride=self.stride, offset=self.offset)
+        indexed_corpus = self._add_index(
+            transformed_corpus, stride=self.stride, offset=self.offset)
         yield from indexed_corpus
 
     def __iter__(self):
@@ -102,7 +105,7 @@ class ParallelCorpusIterator(object):
             yield from self._iter_corpus()
 
 
-def build_corpora_iters(corpora, transforms, corpora_info, train=False,
+def build_corpora_iters(corpora, transforms, corpora_info, is_train=False,
                         stride=1, offset=0):
     """Return `ParallelCorpusIterator` for all corpora defined in opts."""
     corpora_iters = dict()
@@ -112,7 +115,7 @@ def build_corpora_iters(corpora, transforms, corpora_info, train=False,
         transform_pipe = TransformPipe.build_from(corpus_transform)
         logger.info(f"{c_id}'s transforms: {str(transform_pipe)}")
         corpus_iter = ParallelCorpusIterator(
-            c_id, corpus, transform_pipe, infinitely=train,
+            c_id, corpus, transform_pipe, infinitely=is_train,
             stride=stride, offset=offset)
         corpora_iters[c_id] = corpus_iter
     return corpora_iters
@@ -126,7 +129,7 @@ def save_transformed_sample(opts, transforms, n_sample=3, build_vocab=False):
         counter_tgt = Counter()
     datasets_iterables = build_corpora_iters(
         corpora, transforms,
-        opts.data, train=True)
+        opts.data, is_train=True)
     sample_path = os.path.join(
         os.path.dirname(opts.save_data), 'sample')
     os.makedirs(sample_path, exist_ok=True)
@@ -136,7 +139,8 @@ def save_transformed_sample(opts, transforms, n_sample=3, build_vocab=False):
                 open(dest_base + ".tgt", 'w', encoding="utf-8") as f_tgt:
             for i, example in enumerate(c_iter):
                 src, tgt, transform, cid, index = example
-                maybe_item = transform.apply(src, tgt, corpus_name=cid)
+                maybe_item = transform.apply(
+                    src, tgt, is_train=True, corpus_name=cid)
                 if maybe_item is None:
                     continue
                 src, tgt = maybe_item

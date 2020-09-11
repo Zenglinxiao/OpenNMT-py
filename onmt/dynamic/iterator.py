@@ -15,8 +15,9 @@ class DatasetAdapter(object):
 
     valid_field_name = ('src', 'tgt', 'indices')
 
-    def __init__(self, fields):
+    def __init__(self, fields, is_train):
         self._valid_fields(fields)
+        self.is_train = is_train
 
     def _valid_fields(self, fields):
         valid_fields = []
@@ -25,11 +26,12 @@ class DatasetAdapter(object):
         self.fields_list = valid_fields
 
     @staticmethod
-    def _process(fields_list, item):
+    def _process(fields_list, item, is_train):
         src, tgt, transform, cid, index = item
         # this is a hack: appears quicker to apply it here
         # than in the ParallelCorpusIterator
-        maybe_item = transform.apply(src, tgt, corpus_name=cid)
+        maybe_item = transform.apply(
+            src, tgt, is_train=is_train, corpus_name=cid)
         if maybe_item is not None:
             src, tgt = maybe_item
         else:
@@ -40,16 +42,16 @@ class DatasetAdapter(object):
                 (src_line, tgt_line, index), fields_list)
         return ex
 
-    def _to_examples(self, bucket):
+    def _to_examples(self, bucket, is_train=False):
         examples = []
         for item in bucket:
-            ex = self._process(self.fields_list, item)
+            ex = self._process(self.fields_list, item, is_train=is_train)
             if ex is not None:
                 examples.append(ex)
         return examples
 
     def __call__(self, bucket):
-        examples = self._to_examples(bucket)
+        examples = self._to_examples(bucket, is_train=self.is_train)
         dataset = TorchtextDataset(examples, self.fields_list)
         return dataset
 
@@ -150,7 +152,7 @@ class DynamicDatasetIter(object):
             self.corpora, self.transforms,
             self.corpora_info, self.is_train,
             stride=self.stride, offset=self.offset)
-        self.dataset_adapter = DatasetAdapter(self.fields)
+        self.dataset_adapter = DatasetAdapter(self.fields, self.is_train)
         datasets_weights = {
             ds_name: int(self.corpora_info[ds_name]['weight'])
             for ds_name in datasets_iterables.keys()

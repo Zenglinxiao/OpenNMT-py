@@ -59,6 +59,7 @@ class SwitchOutTransform(Transform, HammingDistanceSampling):
                   "Smaller value makes data more diverse.")
 
     def _switchout(self, tokens, vocab, stats=None):
+        assert vocab is not None, "vocab can not be None for SwitchOut."
         # 1. sample number of tokens to corrupt
         n_chosen = self._sample_distance(tokens, self.temperature)
         # 2. sample positions to corrput
@@ -75,9 +76,9 @@ class SwitchOutTransform(Transform, HammingDistanceSampling):
             stats.switchout(n_switchout=n_chosen, n_total=len(tokens))
         return out
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Apply switchout to both src and tgt side tokens."""
-        if self.vocab is not None:
+        if is_train and self.vocab is not None:
             src = self._switchout(src, self.vocab['src'], stats)
             tgt = self._switchout(tgt, self.vocab['tgt'], stats)
         return src, tgt
@@ -115,10 +116,11 @@ class TokenDropTransform(Transform, HammingDistanceSampling):
             stats.token_drop(n_dropped=n_chosen, n_total=len(tokens))
         return out
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Apply token drop to both src and tgt side tokens."""
-        src = self._token_drop(src, stats)
-        tgt = self._token_drop(tgt, stats)
+        if is_train:
+            src = self._token_drop(src, stats)
+            tgt = self._token_drop(tgt, stats)
         return src, tgt
 
     def _repr_args(self):
@@ -163,9 +165,11 @@ class TokenMaskTransform(Transform, HammingDistanceSampling):
             stats.token_mask(n_masked=n_chosen, n_total=len(tokens))
         return out
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Apply word drop to both src and tgt side tokens."""
-        src = self._token_mask(src, stats)
+        if is_train:
+            src = self._token_mask(src, stats)
+            tgt = self._token_mask(tgt, stats)
         return src, tgt
 
     def _repr_args(self):

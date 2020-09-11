@@ -87,11 +87,11 @@ class SentencePieceTransform(TokenizerTransform):
                 'tgt': load_tgt_model
             }
 
-    def _tokenize(self, tokens, side='src'):
+    def _tokenize(self, tokens, side='src', is_train=False):
         """Do sentencepiece subword tokenize."""
         sp_model = self.load_models[side]
         sentence = ' '.join(tokens)
-        if self.subword_nbest in [0, 1]:
+        if is_train is False or self.subword_nbest in [0, 1]:
             # derterministic subwording
             segmented = sp_model.encode(sentence, out_type=str)
         else:
@@ -102,10 +102,10 @@ class SentencePieceTransform(TokenizerTransform):
                 alpha=self.alpha, nbest_size=self.subword_nbest)
         return segmented
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Apply sentencepiece subword encode to src & tgt."""
-        src_out = self._tokenize(src, 'src')
-        tgt_out = self._tokenize(tgt, 'tgt')
+        src_out = self._tokenize(src, 'src', is_train)
+        tgt_out = self._tokenize(tgt, 'tgt', is_train)
         if stats is not None:
             n_words = len(src) + len(tgt)
             n_subwords = len(src_out) + len(tgt_out)
@@ -153,16 +153,17 @@ class BPETransform(TokenizerTransform):
                 'tgt': load_tgt_model
             }
 
-    def _tokenize(self, tokens, side='src'):
+    def _tokenize(self, tokens, side='src', is_train=False):
         """Do bpe subword tokenize."""
         bpe_model = self.load_models[side]
-        segmented = bpe_model.segment_tokens(tokens, self.dropout)
+        dropout = self.dropout if is_train else 0
+        segmented = bpe_model.segment_tokens(tokens, dropout=dropout)
         return segmented
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Apply bpe subword encode to src & tgt."""
-        src_out = self._tokenize(src, 'src')
-        tgt_out = self._tokenize(tgt, 'tgt')
+        src_out = self._tokenize(src, 'src', is_train)
+        tgt_out = self._tokenize(tgt, 'tgt', is_train)
         if stats is not None:
             n_words = len(src) + len(tgt)
             n_subwords = len(src_out) + len(tgt_out)
@@ -269,14 +270,14 @@ class ONMTTokenizerTransform(TokenizerTransform):
                 'tgt': tgt_tokenizer
             }
 
-    def _tokenize(self, tokens, side='src'):
+    def _tokenize(self, tokens, side='src', is_train=False):
         """Do OpenNMT Tokenizer's tokenize."""
         tokenizer = self.load_models[side]
         sentence = ' '.join(tokens)
         segmented, _ = tokenizer.tokenize(sentence)
         return segmented
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Apply OpenNMT Tokenizer to src & tgt."""
         src_out = self._tokenize(src, 'src')
         tgt_out = self._tokenize(tgt, 'tgt')

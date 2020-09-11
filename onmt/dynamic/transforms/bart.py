@@ -336,9 +336,10 @@ class BARTNoiseTransform(Transform):
             is_joiner=is_joiner
         )
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Apply switchout to both src and tgt side tokens."""
-        src = self.bart_noise.apply(src)
+        if is_train:
+            src = self.bart_noise.apply(src)
         return src, tgt
 
     def _repr_args(self):

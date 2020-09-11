@@ -23,12 +23,13 @@ class Transform(object):
     def get_specials(cls, opts):
         return (set(), set())
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Apply transform to `src` & `tgt`.
 
         Args:
             src (list): a list of str, representing tokens;
             tgt (list): a list of str, representing tokens;
+            is_train (bool): Indicate if src/tgt is training data;
             stats (TransformStatistics): a statistic object.
         """
         raise NotImplementedError
@@ -136,7 +137,7 @@ class TransformPipe(Transform):
             tgt_specials.update(tgt_specials)
         return (src_specials, tgt_specials)
 
-    def apply(self, src, tgt, **kwargs):
+    def apply(self, src, tgt, is_train=False, **kwargs):
         """Apply transform pipe to `src` & `tgt`.
 
         Args:
@@ -146,7 +147,8 @@ class TransformPipe(Transform):
         """
         item = (src, tgt)
         for transform in self.transforms:
-            item = transform.apply(*item, stats=self.statistics, **kwargs)
+            item = transform.apply(
+                *item, is_train=is_train, stats=self.statistics, **kwargs)
             if item is None:
                 break
         return item

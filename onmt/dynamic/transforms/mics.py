@@ -21,7 +21,7 @@ class FilterTooLongTransform(Transform):
         group.add('--tgt_seq_length', '-tgt_seq_length', type=int, default=200,
                   help="Maximum target sequence length")
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Return None if too long else return as is."""
         if len(src) > self.src_seq_length or len(tgt) > self.tgt_seq_length:
             if stats is not None:
@@ -82,7 +82,7 @@ class PrefixSrcTransform(Transform):
             raise ValueError('corpus_name does not exist.')
         return [corpus_prefix] + tokens
 
-    def apply(self, src, tgt, stats=None, **kwargs):
+    def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Prepend prefix to src side tokens."""
         corpus_name = kwargs.get('corpus_name', None)
         if corpus_name is None:
