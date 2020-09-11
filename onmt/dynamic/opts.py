@@ -33,9 +33,6 @@ def _dynamic_vocab_opts(parser):
     group.add('-share_vocab', '--share_vocab', action='store_true',
               help="Share source and target vocabulary")
 
-    group.add('-dump_vocab', '--dump_vocab', type=str,
-              help="Base path where to dump vocab(s).")
-
     group.add('-src_vocab', '--src_vocab', required=True,
               help="Path to an vocabulary file for src(or shard)."
                    "Format: one word per line.")
@@ -65,19 +62,15 @@ def _dynamic_transform_opts(parser):
         transform_cls.add_options(parser)
 
 
-def dynamic_preprocess_opts(parser):
-    """All options used in dynamic preprocess."""
-    # data_config_opts(parser)
-    # _dynamic_corpus_opts(parser)
+def dynamic_prepare_opts(parser):
+    """Options related to data prepare in dynamic mode."""
+    data_config_opts(parser)
+    _dynamic_corpus_opts(parser)
     _dynamic_vocab_opts(parser)
     _dynamic_transform_opts(parser)
     parser.add_argument(
-        '--verbose', '-verbose', action="store_true",
-        help="Save transformed sample for each corpus.")
-
-
-def build_vocab_opts(parser):
-    """Options for build_vocab."""
+        '--n_sample', '-n_sample', type=int, default=-1,
+        help="Show this number of transformed samples.")
 
 
 def _train_dynamic_data(parser):
@@ -88,9 +81,10 @@ def _train_dynamic_data(parser):
 
 def dynamic_train_opts(parser):
     """All options used in train."""
-    data_config_opts(parser)
+    # options relate to data preprare
+    dynamic_prepare_opts(parser)
+    # options relate to train
     config_opts(parser)
-    _dynamic_corpus_opts(parser)
     _train_dynamic_data(parser)
     model_opts(parser)
     _train_general_opts(parser)

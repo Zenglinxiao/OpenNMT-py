@@ -146,7 +146,7 @@ def save_transformed_sample(opts, transforms, n_sample=3, build_vocab=False):
                     counter_tgt.update(tgt)
                 f_src.write(" ".join(src) + '\n')
                 f_tgt.write(" ".join(tgt) + '\n')
-                if i > n_sample:
+                if i >= n_sample:
                     break
     if build_vocab:
         return counter_src, counter_tgt

@@ -10,7 +10,7 @@ from onmt.utils.logging import logger
 from onmt.train_single import main as single_main, get_train_iter
 
 from onmt.dynamic.parse import DynamicArgumentParser
-from onmt.dynamic.opts import dynamic_train_opts, dynamic_preprocess_opts
+from onmt.dynamic.opts import dynamic_train_opts
 from onmt.dynamic.corpus import save_transformed_sample
 from onmt.dynamic.vocab import build_dynamic_fields, save_fields
 from onmt.dynamic.transforms import make_transforms, save_transforms, \
@@ -34,8 +34,8 @@ def prepare_fields_transforms(opt):
 
     transforms = make_transforms(opt, transforms_cls, fields)
     save_transforms(opt, transforms)
-    if opt.verbose:
-        save_transformed_sample(opt, transforms)
+    if opt.n_sample > 1:
+        save_transformed_sample(opt, transforms, n_sample=opt.n_sample)
 
 
 def train(opt):
@@ -97,7 +97,6 @@ def train(opt):
 
 def _get_parser():
     parser = DynamicArgumentParser(description='dynamic_train.py')
-    dynamic_preprocess_opts(parser)
     dynamic_train_opts(parser)
     # opts.config_opts(parser)
     # opts.model_opts(parser)

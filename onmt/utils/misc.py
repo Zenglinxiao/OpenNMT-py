@@ -7,6 +7,14 @@ from itertools import islice, repeat
 import os
 
 
+def check_path(path, exist_ok=False, log=print):
+    if os.path.exists(path):
+        if exist_ok:
+            log(f"path {path} exists, may overwrite...")
+        else:
+            raise IOError(f"path {path} exists, stop.")
+
+
 def split_corpus(path, shard_size, default=None):
     """yield a `list` containing `shard_size` line of `path`,
     or repeatly generate `default` if `path` is None.

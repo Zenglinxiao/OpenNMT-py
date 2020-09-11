@@ -2,6 +2,7 @@
 import os
 import torch
 from onmt.utils.logging import logger
+from onmt.utils.misc import check_path
 from onmt.dynamic.vocab import get_vocabs
 
 
@@ -188,6 +189,7 @@ def save_transforms(opts, transforms):
     """Dump `transforms` object."""
     transforms_path = "{}.transforms.pt".format(opts.save_data)
     os.makedirs(os.path.dirname(transforms_path), exist_ok=True)
+    check_path(transforms_path, exist_ok=opts.overwrite, log=logger.warning)
     logger.info(f"Saving Transforms to {transforms_path}.")
     torch.save(transforms, transforms_path)
 

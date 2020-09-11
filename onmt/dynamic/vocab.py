@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 import os
 import torch
 from onmt.utils.logging import logger
+from onmt.utils.misc import check_path
 from onmt.inputters.inputter import get_fields, _load_vocab, \
     _build_fields_vocab
 
@@ -62,6 +63,7 @@ def save_fields(opts, fields):
     """Dump `fields` object."""
     fields_path = "{}.vocab.pt".format(opts.save_data)
     os.makedirs(os.path.dirname(fields_path), exist_ok=True)
+    check_path(fields_path, exist_ok=opts.overwrite, log=logger.warning)
     logger.info(f"Saving fields to {fields_path}...")
     torch.save(fields, fields_path)
 
