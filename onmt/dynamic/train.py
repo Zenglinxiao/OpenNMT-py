@@ -39,14 +39,14 @@ def prepare_fields_transforms(opt):
 
 
 def train(opt):
-    if not opt.train_from:
-        prepare_fields_transforms(opt)
-
     DynamicArgumentParser.validate_train_opts(opt)
     DynamicArgumentParser.update_model_opts(opt)
     DynamicArgumentParser.validate_model_opts(opt)
 
     set_random_seed(opt.seed, False)
+
+    if not opt.train_from:
+        prepare_fields_transforms(opt)
 
     nb_gpu = len(opt.gpu_ranks)
 

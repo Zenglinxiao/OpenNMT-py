@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Get vocabulary coutings from transformed corpora samples."""
 from onmt.utils.logging import init_logger
-
+from onmt.utils.misc import set_random_seed
 from onmt.dynamic.parse import DynamicArgumentParser
 from onmt.dynamic.opts import dynamic_prepare_opts
 from onmt.dynamic.corpus import save_transformed_sample
@@ -14,7 +14,7 @@ def get_vocab_main(opts):
     assert opts.n_sample > 1, f"Illegal argument n_sample={opts.n_sample}."
 
     logger = init_logger()
-
+    set_random_seed(opts.seed, False)
     transforms_cls = get_transforms_cls(opts._all_transform)
     fields = None
 
@@ -43,6 +43,9 @@ def get_vocab_main(opts):
 def get_parser():
     parser = DynamicArgumentParser(description='build_vocab.py')
     dynamic_prepare_opts(parser)
+    parser.add_argument('--seed', '-seed', type=int, default=-1,
+                        help="Random seed used for the experiments "
+                        "reproducibility.")
     return parser
 
 
