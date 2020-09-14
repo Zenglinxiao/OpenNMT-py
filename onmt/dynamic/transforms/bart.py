@@ -103,11 +103,13 @@ class BARTNoising(object):
         ordering[substitutions] = substitutions[np.random.permutation(
             n_to_permute)]
 
-        result = []
+        result = [tok for tok in tokens]
+        index = 0
         for i in ordering:
             sentence = tokens[(sentence_ends[i - 1] if i > 0 else 0):
                               sentence_ends[i]]
-            result.extend(sentence)
+            result[index:index + len(sentence)] = sentence
+            index += len(sentence)
         assert len(result) == len(tokens), "Error when permute sentences."
         return result
 
@@ -266,6 +268,9 @@ class BARTNoising(object):
         return tokens[offset:] + tokens[0:offset]
 
     def apply(self, tokens):
+        if self.vocab is None:
+            raise ValueError("Inject BART noise require a valid vocabulary.")
+
         if self.permute_sent_ratio > 0.0:
             tokens = self.permute_sentences(tokens, self.permute_sent_ratio)
 
@@ -338,7 +343,7 @@ class BARTNoiseTransform(Transform):
 
     def apply(self, src, tgt, is_train=False, stats=None, **kwargs):
         """Apply switchout to both src and tgt side tokens."""
-        if is_train:
+        if is_train and self.vocab is not None:
             src = self.bart_noise.apply(src)
         return src, tgt
 
