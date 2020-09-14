@@ -14,10 +14,7 @@ from onmt.utils.misc import split_corpus
 import onmt.inputters as inputters
 import onmt.opts as opts
 from onmt.utils.parse import ArgumentParser
-from onmt.inputters.inputter import _build_fields_vocab,\
-                                    _load_vocab, \
-                                    old_style_vocab, \
-                                    load_old_vocab
+from onmt.inputters.inputter import _build_fields_vocab, _load_vocab
 
 from functools import partial
 from multiprocessing import Pool
@@ -220,10 +217,6 @@ def build_save_dataset(corpus_type, fields, src_reader, tgt_reader,
             fields = new_fields
         else:
             fields = existing_fields
-
-        if old_style_vocab(fields):
-            fields = load_old_vocab(
-                fields, opt.data_type, dynamic_dict=opt.dynamic_dict)
 
         # patch corpus_id
         if fields.get("corpus_id", False):
