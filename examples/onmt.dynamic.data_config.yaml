@@ -1,6 +1,6 @@
 # Meta opts:
-## preprocess:
-save_data: generated/sharded.ex0
+## IO
+save_data: generated/dynamic.ex0
 overwrite: False
 
 ### vocab:
@@ -11,31 +11,45 @@ vocab_size_multiple: 8
 src_words_min_frequency: 10
 tgt_words_min_frequency: 10
 share_vocab: True
+
 ### Transform related opts:
-src_subword_type: sentencepiece
-tgt_subword_type: sentencepiece
+#### Subword
 src_subword_model: examples/subword_share/efcjk_shared_50k.en-fr-zh-ja-ko.spm.model
 tgt_subword_model: examples/subword_share/efcjk_shared_50k.en-fr-zh-ja-ko.spm.model
 subword_nbest: 4
 subword_alpha: 0.1
+src_subword_type: sentencepiece
+tgt_subword_type: sentencepiece
 onmttok_kwargs: "{'mode': 'aggressive', 'spacer_annotate': True}"
-switchout_temperature: 1
-tokendrop_temperature: 1
+#### Sampling
+switchout_temperature: 1.0
+tokendrop_temperature: 1.0
+tokenmask_temperature: 1.0
+#### Filter
 src_seq_length: 300
 tgt_seq_length: 300
+#### BART
+permute_sent_ratio: 0.0
+rotate_ratio: 0.0
+insert_ratio: 0.0
+random_ratio: 0.0
+mask_ratio: 0.0
+mask_length: subword
+poisson_lambda: 3.0
+replace_length: 1
 
 # Corpus opts:
 data:
     corpus_1:
         path_src: data/src-train.txt
         path_tgt: data/tgt-train.txt
-        transforms: [tokenmask, tokendrop, switchout, onmt_tokenize, prefix, filtertoolong]
+        transforms: [tokenmask, tokendrop, onmt_tokenize, prefix, filtertoolong]
         weight: 5
         src_lang: en
         tgt_lang: fr
     valid:
         path_src: data/src-val.txt
         path_tgt: data/tgt-val.txt
-        transforms: [sentencepiece, prefix]
+        transforms: [onmt_tokenize, prefix]
         src_lang: en
         tgt_lang: fr
