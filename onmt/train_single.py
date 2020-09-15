@@ -4,8 +4,9 @@ import os
 
 import torch
 
-from onmt.inputters.inputter import build_dataset_iter, \
-    build_dataset_iter_multiple, IterOnDevice
+from onmt.inputters.inputter import IterOnDevice
+from onmt.inputters.iterator import build_dataset_iter,\
+    build_dataset_iter_multiple
 from onmt.model_builder import build_model
 from onmt.utils.optimizers import Optimizer
 from onmt.utils.misc import set_random_seed
