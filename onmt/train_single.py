@@ -4,7 +4,7 @@ import os
 
 import torch
 
-from onmt.inputters.inputter import build_dataset_iter, patch_fields, \
+from onmt.inputters.inputter import build_dataset_iter, \
     build_dataset_iter_multiple, IterOnDevice
 from onmt.model_builder import build_model
 from onmt.utils.optimizers import Optimizer
@@ -64,8 +64,6 @@ def _load_fields(opt, checkpoint, dynamic=False):
         else:
             vocab = torch.load(opt.data + '.vocab.pt')
         fields = vocab
-        # patch for fields that may be missing in old data/model
-        patch_fields(opt, fields)
     return fields
 
 

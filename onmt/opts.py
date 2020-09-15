@@ -2,9 +2,7 @@
 from __future__ import print_function
 
 import configargparse
-import onmt
 
-from onmt.constants import SubwordMarker
 from onmt.models.sru import CheckSRU
 
 
@@ -329,15 +327,6 @@ def preprocess_opts(parser):
               choices=StoreLoggingLevelAction.CHOICES,
               default="0")
 
-    # Options for experimental source noising (BART style)
-    group = parser.add_argument_group('Noise')
-    group.add('--subword_prefix', '-subword_prefix',
-              type=str, default=SubwordMarker.SPACER,
-              help="subword prefix to build wordstart mask")
-    group.add('--subword_prefix_is_joiner', '-subword_prefix_is_joiner',
-              action='store_true',
-              help="mask will need to be inverted if prefix is joiner")
-
 
 def _train_bin_data(parser):
     """ training options for preprocessed data """
@@ -350,8 +339,6 @@ def _train_bin_data(parser):
     group.add('--data_weights', '-data_weights', type=int, nargs='+',
               default=[1], help="""Weights of different corpora,
               should follow the same order as in -data_ids.""")
-    group.add('--data_to_noise', '-data_to_noise', nargs='+', default=[],
-              help="IDs of datasets on which to apply noise.")
 
 
 def _train_general_opts(parser):
@@ -536,12 +523,6 @@ def _train_general_opts(parser):
               help="Step for moving average. "
                    "Default is every update, "
                    "if -average_decay is set.")
-    group.add("--src_noise", "-src_noise", type=str, nargs='+',
-              default=[],
-              choices=onmt.modules.source_noise.MultiNoise.NOISES.keys())
-    group.add("--src_noise_prob", "-src_noise_prob", type=float, nargs='+',
-              default=[],
-              help="Probabilities of src_noise functions")
 
     # learning rate
     group = parser.add_argument_group('Optimization- Rate')
