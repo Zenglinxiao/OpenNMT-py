@@ -142,35 +142,3 @@ test_databuild_common = [('data_type', 'img'),
                          ]
 for p in test_databuild:
     _add_test(p + test_databuild_common, 'dataset_build')
-
-# Test audio preprocessing
-test_databuild = [[],
-                  [('tgt_vocab_size', 1)],
-                  [('tgt_vocab_size', 10000)],
-                  [('src_seq_len', 1)],
-                  [('src_seq_len', 5000)],
-                  [('src_seq_length_trunc', 3200)],
-                  [('src_seq_length_trunc', 5000)],
-                  [('tgt_seq_len', 1)],
-                  [('tgt_seq_len', 5000)],
-                  [('tgt_seq_length_trunc', 1)],
-                  [('tgt_seq_length_trunc', 5000)],
-                  [('shuffle', 0)],
-                  [('lower', True)],
-                  [('shard_size', 5)],
-                  [('shard_size', 50)],
-                  [('tgt_vocab', '/tmp/tgt_vocab.txt')],
-                  ]
-test_databuild_common = [('data_type', 'audio'),
-                         ('src_dir', '/tmp/speech/an4_dataset'),
-                         ('train_src', ['/tmp/speech/src-train-head.txt']),
-                         ('train_tgt', ['/tmp/speech/tgt-train-head.txt']),
-                         ('valid_src', '/tmp/speech/src-val-head.txt'),
-                         ('valid_tgt', '/tmp/speech/tgt-val-head.txt'),
-                         ('sample_rate', 16000),
-                         ('window_size', 0.04),
-                         ('window_stride', 0.02),
-                         ('window', 'hamming'),
-                         ]
-for p in test_databuild:
-    _add_test(p + test_databuild_common, 'dataset_build')

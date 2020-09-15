@@ -20,7 +20,6 @@ Contents
       extended.md
       Summarization.md
       im2text.md
-      speech2text.md
       ggnn.md
 
 

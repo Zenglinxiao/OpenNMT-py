@@ -15,9 +15,6 @@ Data Readers
 .. autoclass:: onmt.inputters.ImageDataReader
     :members:
 
-.. autoclass:: onmt.inputters.AudioDataReader
-    :members:
-
 
 Dataset
 --------
