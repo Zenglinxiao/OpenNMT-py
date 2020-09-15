@@ -15,12 +15,9 @@ from torchtext.data.utils import RandomShuffler
 
 from onmt.constants import DefaultTokens, SubwordMarker
 from onmt.inputters.text_dataset import text_fields, TextMultiField
-from onmt.inputters.image_dataset import image_fields
 from onmt.utils.logging import logger
 # backwards compatibility
 from onmt.inputters.text_dataset import _feature_tokenize  # noqa: F401
-from onmt.inputters.image_dataset import (  # noqa: F401
-    batch_img as make_img)
 
 import gc
 
@@ -112,7 +109,7 @@ def get_fields(
 ):
     """
     Args:
-        src_data_type: type of the source input. Options are [text|img].
+        src_data_type: type of the source input. Options are [text].
         n_src_feats (int): the number of source features (not counting tokens)
             to create a :class:`torchtext.data.Field` for. (If
             ``src_data_type=="text"``, these fields are stored together
@@ -136,14 +133,13 @@ def get_fields(
         the dataset example attributes.
     """
 
-    assert src_data_type in ['text', 'img'], \
+    assert src_data_type in ['text'], \
         "Data type not implemented"
     assert not dynamic_dict or src_data_type == 'text', \
         'it is not possible to use dynamic_dict with non-text input'
     fields = {}
 
-    fields_getters = {"text": text_fields,
-                      "img": image_fields}
+    fields_getters = {"text": text_fields}
 
     src_field_kwargs = {"n_feats": n_src_feats,
                         "include_lengths": True,

@@ -95,15 +95,6 @@ Architecture: SRU
     :members:
 
 
-Alternative Encoders
---------------------
-
-onmt\.modules\.ImageEncoder
-
-.. autoclass:: onmt.encoders.ImageEncoder
-    :members:
-
-
 Copy Attention
 --------------
 

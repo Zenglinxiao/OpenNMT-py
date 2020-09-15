@@ -1,6 +1,5 @@
 import copy
 import unittest
-import math
 
 import torch
 
@@ -9,7 +8,6 @@ import onmt.inputters
 import onmt.opts
 from onmt.model_builder import build_embeddings, \
     build_encoder, build_decoder
-from onmt.encoders.image_encoder import ImageEncoder
 from onmt.utils.parse import ArgumentParser
 
 parser = ArgumentParser(description='train.py')
@@ -36,13 +34,6 @@ class TestModel(unittest.TestCase):
         test_src = torch.ones(source_l, bsize, 1).long()
         test_tgt = torch.ones(source_l, bsize, 1).long()
         test_length = torch.ones(bsize).fill_(source_l).long()
-        return test_src, test_tgt, test_length
-
-    def get_batch_image(self, tgt_l=3, bsize=1, h=15, w=17):
-        # batch x c x h x w
-        test_src = torch.ones(bsize, 3, h, w).float()
-        test_tgt = torch.ones(tgt_l, bsize, 1).long()
-        test_length = None
         return test_src, test_tgt, test_length
 
     def embeddings_forward(self, opt, source_l=3, bsize=1):
@@ -126,40 +117,6 @@ class TestModel(unittest.TestCase):
                                                          bsize=bsize)
         outputs, attn = model(test_src, test_tgt, test_length)
         outputsize = torch.zeros(source_l - 1, bsize, opt.dec_rnn_size)
-        # Make sure that output has the correct size and type
-        self.assertEqual(outputs.size(), outputsize.size())
-        self.assertEqual(type(outputs), torch.Tensor)
-
-    def imagemodel_forward(self, opt, tgt_l=2, bsize=1, h=15, w=17):
-        """
-        Creates an image-to-text nmtmodel with a custom opt function.
-        Forwards a testbatch and checks output size.
-
-        Args:
-            opt: Namespace with options
-            source_l: length of input sequence
-            bsize: batchsize
-        """
-        if opt.encoder_type == 'transformer' or opt.encoder_type == 'cnn':
-            return
-
-        word_field = self.get_field()
-
-        enc = ImageEncoder(
-            opt.enc_layers, opt.brnn, opt.enc_rnn_size,
-            opt.dropout)
-
-        embeddings = build_embeddings(opt, word_field, for_encoder=False)
-        dec = build_decoder(opt, embeddings)
-
-        model = onmt.models.model.NMTModel(enc, dec)
-
-        test_src, test_tgt, test_length = self.get_batch_image(
-            h=h, w=w,
-            bsize=bsize,
-            tgt_l=tgt_l)
-        outputs, attn = model(test_src, test_tgt, test_length)
-        outputsize = torch.zeros(tgt_l - 1, bsize, opt.dec_rnn_size)
         # Make sure that output has the correct size and type
         self.assertEqual(outputs.size(), outputsize.size())
         self.assertEqual(type(outputs), torch.Tensor)
@@ -257,6 +214,3 @@ if onmt.models.sru.check_sru_requirement():
 
 for p in tests_nmtmodel:
     _add_test(p, 'nmtmodel_forward')
-
-for p in tests_nmtmodel:
-    _add_test(p, 'imagemodel_forward')

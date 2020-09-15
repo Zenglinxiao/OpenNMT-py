@@ -118,27 +118,3 @@ test_databuild = [[],
 
 for p in test_databuild:
     _add_test(p, 'dataset_build')
-
-# Test image preprocessing
-test_databuild = [[],
-                  [('tgt_vocab_size', 1)],
-                  [('tgt_vocab_size', 10000)],
-                  [('tgt_seq_len', 1)],
-                  [('tgt_seq_len', 5000)],
-                  [('tgt_seq_length_trunc', 1)],
-                  [('tgt_seq_length_trunc', 5000)],
-                  [('shuffle', 0)],
-                  [('lower', True)],
-                  [('shard_size', 5)],
-                  [('shard_size', 50)],
-                  [('tgt_vocab', '/tmp/tgt_vocab.txt')],
-                  ]
-test_databuild_common = [('data_type', 'img'),
-                         ('src_dir', '/tmp/im2text/images'),
-                         ('train_src', ['/tmp/im2text/src-train-head.txt']),
-                         ('train_tgt', ['/tmp/im2text/tgt-train-head.txt']),
-                         ('valid_src', '/tmp/im2text/src-val-head.txt'),
-                         ('valid_tgt', '/tmp/im2text/tgt-val-head.txt'),
-                         ]
-for p in test_databuild:
-    _add_test(p + test_databuild_common, 'dataset_build')

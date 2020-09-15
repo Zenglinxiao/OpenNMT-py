@@ -1,11 +1,8 @@
 cffi
-torchvision
 joblib
 numba==0.43.0
 llvmlite==0.32.1
-Pillow
 pyrouge
-opencv-python
 git+git://github.com/NVIDIA/apex.git@700d6825e205732c1d6be511306ca4e595297070
 pretrainedmodels
 sentencepiece>=0.1.90

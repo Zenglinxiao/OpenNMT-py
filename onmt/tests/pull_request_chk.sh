@@ -19,15 +19,11 @@ clean_up()
     fi
     if [[ "${SKIP_FULL_CLEAN}" == "1" ]]; then
         # delete any .pt's that weren't downloaded
-        ls /tmp/*.pt | grep -vE "test_model_im2text.pt" | xargs -I {} rm -f /tmp/{}
+        ls /tmp/*.pt | xargs -I {} rm -f /tmp/{}
     else
         # delete all .pt's
         rm -f /tmp/*.pt
     fi
-    if [[ "${SKIP_FULL_CLEAN}" != "1" ]]; then
-        rm -rf /tmp/im2text
-    fi
-    rm -f /tmp/im2text.tgz
 }
 trap clean_up SIGINT SIGQUIT SIGKILL
 
@@ -41,21 +37,7 @@ error_exit()
 
 environment_prepare()
 {
-  # Download img2text corpus
-  if [[ "${SKIP_DOWNLOADS}" != "1" || ! -d /tmp/im2text ]]; then
-    if [[ "${SKIP_DOWNLOADS}" != "1" || ! -f /tmp/im2text.tgz ]]; then
-      wget -q -O /tmp/im2text.tgz http://lstm.seas.harvard.edu/latex/im2text_small.tgz
-    fi
-    tar zxf /tmp/im2text.tgz -C /tmp/
-  fi
-  head /tmp/im2text/src-train.txt > /tmp/im2text/src-train-head.txt
-  head /tmp/im2text/tgt-train.txt > /tmp/im2text/tgt-train-head.txt
-  head /tmp/im2text/src-val.txt > /tmp/im2text/src-val-head.txt
-  head /tmp/im2text/tgt-val.txt > /tmp/im2text/tgt-val-head.txt
 
-  if [[ "${SKIP_DOWNLOADS}" != "1" || ! -f /tmp/test_model_im2text.pt ]]; then
-    wget -q -O /tmp/test_model_im2text.pt http://lstm.seas.harvard.edu/latex/test_model_im2text.pt
-  fi
 }
 
 # flake8 check
@@ -96,18 +78,6 @@ ${PYTHON} preprocess.py -train_src ${DATA_DIR}/src-train.txt \
 [ "$?" -eq 0 ] || error_exit
 echo "Succeeded" | tee -a ${LOG_FILE}
 
-echo -n "  [+] Testing img2text preprocessing..."
-rm -rf /tmp/im2text/data*pt
-${PYTHON} preprocess.py -data_type img \
-		     -src_dir /tmp/im2text/images \
-		     -train_src /tmp/im2text/src-train.txt \
-		     -train_tgt /tmp/im2text/tgt-train.txt \
-		     -valid_src /tmp/im2text/src-val.txt \
-		     -valid_tgt /tmp/im2text/tgt-val.txt \
-		     -save_data /tmp/im2text/data  >> ${LOG_FILE} 2>&1
-[ "$?" -eq 0 ] || error_exit
-echo "Succeeded" | tee -a ${LOG_FILE}
-
 #
 # Translation test
 #
@@ -123,18 +93,6 @@ echo -n "  [+] Testing NMT ensemble translation..."
 head ${DATA_DIR}/src-test.txt > /tmp/src-test.txt
 ${PYTHON} translate.py -model ${TEST_DIR}/test_model.pt ${TEST_DIR}/test_model.pt \
             -src /tmp/src-test.txt -verbose >> ${LOG_FILE} 2>&1
-[ "$?" -eq 0 ] || error_exit
-echo "Succeeded" | tee -a ${LOG_FILE}
-
-echo -n "  [+] Testing img2text translation..."
-head /tmp/im2text/src-val.txt > /tmp/im2text/src-val-head.txt
-head /tmp/im2text/tgt-val.txt > /tmp/im2text/tgt-val-head.txt
-${PYTHON} translate.py -data_type img \
-	            -src_dir /tmp/im2text/images \
-		    -model /tmp/test_model_im2text.pt \
-		    -src /tmp/im2text/src-val-head.txt \
-		    -tgt /tmp/im2text/tgt-val-head.txt \
-		    -verbose -out /tmp/im2text/trans  >> ${LOG_FILE} 2>&1
 [ "$?" -eq 0 ] || error_exit
 echo "Succeeded" | tee -a ${LOG_FILE}
 
@@ -193,25 +151,6 @@ ${PYTHON} preprocess.py -train_src /tmp/src-val.txt \
 ${PYTHON} train.py -data /tmp/q -rnn_size 2 -batch_size 10 \
 		-word_vec_size 5 -report_every 5        \
 		-rnn_size 10 -train_steps 10 -copy_attn       >> ${LOG_FILE} 2>&1
-[ "$?" -eq 0 ] || error_exit
-echo "Succeeded" | tee -a ${LOG_FILE}
-
-
-echo -n "[+] Doing im2text {preprocess w/sharding + train} test..."
-head /tmp/im2text/src-val.txt > /tmp/im2text/src-val-head.txt
-head /tmp/im2text/tgt-val.txt > /tmp/im2text/tgt-val-head.txt
-rm -rf /tmp/im2text/q*pt
-${PYTHON} preprocess.py -data_type img \
-	             -src_dir /tmp/im2text/images \
-		     -train_src /tmp/im2text/src-val-head.txt \
-		     -train_tgt /tmp/im2text/tgt-val-head.txt \
-		     -valid_src /tmp/im2text/src-val-head.txt \
-		     -valid_tgt /tmp/im2text/tgt-val-head.txt \
-             -shard_size 5 \
-		     -save_data /tmp/im2text/q  >> ${LOG_FILE} 2>&1
-${PYTHON} train.py -model_type img \
-	        -data /tmp/im2text/q -rnn_size 2 -batch_size 10 \
-		-word_vec_size 5 -report_every 5 -rnn_size 10 -train_steps 10  >> ${LOG_FILE} 2>&1
 [ "$?" -eq 0 ] || error_exit
 echo "Succeeded" | tee -a ${LOG_FILE}
 
