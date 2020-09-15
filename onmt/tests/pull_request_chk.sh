@@ -35,10 +35,10 @@ error_exit()
     exit 1
 }
 
-environment_prepare()
-{
+# environment_prepare()
+# {
 
-}
+# }
 
 # flake8 check
 echo -n "[+] Doing flake8 check..."
@@ -49,7 +49,7 @@ echo "Succeeded" | tee -a ${LOG_FILE}
 
 # Environment prepartion
 echo -n "[+] Preparing for test..."
-environment_prepare
+# environment_prepare
 [ "$?" -eq 0 ] || error_exit
 echo "Succeeded" | tee -a ${LOG_FILE}
 
