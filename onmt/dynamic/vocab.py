@@ -13,7 +13,9 @@ def _get_dynamic_fields(opts):
     src_nfeats = 0
     tgt_nfeats = 0
     fields = get_fields('text', src_nfeats, tgt_nfeats,
-                        dynamic_dict=opts.dynamic_dict)
+                        dynamic_dict=opts.dynamic_dict,
+                        src_truncate=opts.src_seq_length_trunc,
+                        tgt_truncate=opts.tgt_seq_length_trunc)
 
     return fields
 

@@ -28,7 +28,7 @@ def _dynamic_corpus_opts(parser):
 
 
 def _dynamic_vocab_opts(parser):
-    """Options related to vocabulary."""
+    """Options related to vocabulary and fields."""
     group = parser.add_argument_group('vocab')
     group.add('-src_vocab', '--src_vocab', required=True,
               help="Path to an vocabulary file for src(or shard)."
@@ -54,6 +54,15 @@ def _dynamic_vocab_opts(parser):
               help="Create dynamic dictionaries")
     group.add('-share_vocab', '--share_vocab', action='store_true',
               help="Share source and target vocabulary")
+
+    # Truncation options, for text corpus
+    group = parser.add_argument_group('Pruning')
+    group.add('--src_seq_length_trunc', '-src_seq_length_trunc',
+              type=int, default=None,
+              help="Truncate source sequence length.")
+    group.add('--tgt_seq_length_trunc', '-tgt_seq_length_trunc',
+              type=int, default=None,
+              help="Truncate target sequence length.")
 
 
 def _dynamic_transform_opts(parser):
