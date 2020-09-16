@@ -15,43 +15,44 @@ class DatasetAdapter(object):
     valid_field_name = ('src', 'tgt', 'indices')
 
     def __init__(self, fields, is_train):
-        self._valid_fields(fields)
+        self.fields_dict = self._valid_fields(fields)
         self.is_train = is_train
 
-    def _valid_fields(self, fields):
-        valid_fields = []
-        for f_name in self.valid_field_name:
-            valid_fields.append((f_name, fields[f_name]))
-        self.fields_list = valid_fields
+    @classmethod
+    def _valid_fields(cls, fields):
+        """Return valid fields in dict format."""
+        return {
+            f_k: [(f_k, f_v)] for f_k, f_v in fields.items()
+            if f_k in cls.valid_field_name
+        }
 
     @staticmethod
-    def _process(fields_list, item, is_train):
-        src, tgt, transform, cid, index = item
+    def _process(item, is_train):
+        """Return valid example from `item`."""
+        example, transform, cid = item
         # this is a hack: appears quicker to apply it here
         # than in the ParallelCorpusIterator
-        maybe_item = transform.apply(
-            src, tgt, is_train=is_train, corpus_name=cid)
-        if maybe_item is not None:
-            src, tgt = maybe_item
-        else:
+        maybe_example = transform.apply(
+            example, is_train=is_train, corpus_name=cid)
+        if maybe_example is None:
             return None
-        src_line = ' '.join(src)
-        tgt_line = ' '.join(tgt)
-        ex = TorchtextExample.fromlist(
-                (src_line, tgt_line, index), fields_list)
-        return ex
+        src, tgt = maybe_example['src'], maybe_example['tgt']
+        src_line, tgt_line = ' '.join(src), ' '.join(tgt)
+        maybe_example['src'], maybe_example['tgt'] = src_line, tgt_line
+        return maybe_example
 
     def _to_examples(self, bucket, is_train=False):
         examples = []
         for item in bucket:
-            ex = self._process(self.fields_list, item, is_train=is_train)
-            if ex is not None:
+            maybe_example = self._process(item, is_train=is_train)
+            if maybe_example is not None:
+                ex = TorchtextExample.fromdict(maybe_example, self.fields_dict)
                 examples.append(ex)
         return examples
 
     def __call__(self, bucket):
         examples = self._to_examples(bucket, is_train=self.is_train)
-        dataset = TorchtextDataset(examples, self.fields_list)
+        dataset = TorchtextDataset(examples, self.fields_dict)
         return dataset
 
 
@@ -143,6 +144,8 @@ class DynamicDatasetIter(object):
         self.sort_key = str2sortkey[opts.data_type]
         self.bucket_size = opts.bucket_size
         self.pool_factor = opts.pool_factor
+        if stride <= 0:
+            raise ValueError(f"Invalid argument for stride={stride}.")
         self.stride = stride
         self.offset = offset
 
