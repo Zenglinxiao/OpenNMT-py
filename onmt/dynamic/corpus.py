@@ -87,9 +87,9 @@ class ParallelCorpusIterator(object):
             logger.info("Transform statistics for {}:\n{}".format(
                 self.cid, report_msg))
 
-    def _add_index(self, stream, stride=1, offset=0):
+    def _add_index(self, stream):
         for i, item in enumerate(stream):
-            item[0]['indices'] = i * stride + offset
+            item[0]['indices'] = i * self.stride + self.offset
             yield item
 
     def _iter_corpus(self):
@@ -97,8 +97,7 @@ class ParallelCorpusIterator(object):
             stride=self.stride, offset=self.offset)
         tokenized_corpus = self._tokenize(corpus_stream)
         transformed_corpus = self._transform(tokenized_corpus)
-        indexed_corpus = self._add_index(
-            transformed_corpus, stride=self.stride, offset=self.offset)
+        indexed_corpus = self._add_index(transformed_corpus)
         yield from indexed_corpus
 
     def __iter__(self):

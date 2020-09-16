@@ -4,7 +4,7 @@ from itertools import cycle
 from torchtext.data import Dataset as TorchtextDataset, \
     Example as TorchtextExample, batch as torchtext_batch
 from onmt.inputters import str2sortkey, max_tok_len, OrderedIterator
-
+from onmt.inputters.dataset_base import _dynamic_dict
 from onmt.dynamic.corpus import get_corpora, build_corpora_iters
 from onmt.dynamic.transforms import load_transforms
 
@@ -12,7 +12,8 @@ from onmt.dynamic.transforms import load_transforms
 class DatasetAdapter(object):
     """Adapte a buckets of tuples into examples of a torchtext Dataset."""
 
-    valid_field_name = ('src', 'tgt', 'indices')
+    valid_field_name = (
+        'src', 'tgt', 'indices', 'src_map', 'src_ex_vocab', 'alignment')
 
     def __init__(self, fields, is_train):
         self.fields_dict = self._valid_fields(fields)
@@ -28,7 +29,7 @@ class DatasetAdapter(object):
 
     @staticmethod
     def _process(item, is_train):
-        """Return valid example from `item`."""
+        """Return valid transformed example from `item`."""
         example, transform, cid = item
         # this is a hack: appears quicker to apply it here
         # than in the ParallelCorpusIterator
@@ -41,12 +42,25 @@ class DatasetAdapter(object):
         maybe_example['src'], maybe_example['tgt'] = src_line, tgt_line
         return maybe_example
 
+    def _maybe_add_dynamic_dict(self, example, fields):
+        """maybe update `example` with dynamic_dict related fields."""
+        if 'src_map' in fields and 'alignment' in fields:
+            example = _dynamic_dict(
+                example,
+                fields['src'][0][1].base_field,
+                fields['tgt'][0][1].base_field)
+        return example
+
     def _to_examples(self, bucket, is_train=False):
         examples = []
         for item in bucket:
             maybe_example = self._process(item, is_train=is_train)
             if maybe_example is not None:
-                ex = TorchtextExample.fromdict(maybe_example, self.fields_dict)
+                example = self._maybe_add_dynamic_dict(
+                    maybe_example, self.fields_dict)
+                ex_fields = {k: [(k, v)] for k, v in self.fields_dict.items()
+                             if k in example}
+                ex = TorchtextExample.fromdict(example, ex_fields)
                 examples.append(ex)
         return examples
 
