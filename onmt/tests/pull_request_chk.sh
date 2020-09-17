@@ -106,6 +106,22 @@ echo "Succeeded" | tee -a ${LOG_FILE}
 rm $TMP_OUT_DIR/onmt.vocab*
 rm $TMP_OUT_DIR/onmt.train.check_copy*
 
+echo -n "  [+] Testing Graph Neural Network training..."
+PYTHONPATH=${PROJECT_ROOT}:${PYTHONPATH} ${PYTHON} onmt/dynamic/train.py \
+            -data_config ${DATA_DIR}/ggnn_data.yaml \
+            -save_data $TMP_OUT_DIR/onmt.train.check_ggnn \
+            -src_seq_length 1000 -tgt_seq_length 30 \
+            -dynamic_dict \
+            -encoder_type ggnn -layers 2 \
+            -decoder_type rnn -rnn_size 256 \
+            -learning_rate 0.1 -learning_rate_decay 0.8 \
+            -global_attention general -batch_size 32 -word_vec_size 256 \
+            -bridge -train_steps 10 -n_edge_types 9 -state_dim 256 \
+            -n_steps 10 -n_node 64 >> ${LOG_FILE} 2>&1
+[ "$?" -eq 0 ] || error_exit
+echo "Succeeded" | tee -a ${LOG_FILE}
+rm $TMP_OUT_DIR/onmt.train.check_ggnn*
+
 #
 # Translation test
 #
