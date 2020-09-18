@@ -25,7 +25,7 @@ No preprocess step is required for dynamic training.
 To lanch the training, another config file for training related options is required.
 
 ```bash
-python3 OpenNMT-py/onmt/dynamic/train.py -data_config examples/onmt.dynamic.data_config.yaml -config examples/onmt.train.deep8fp16.yaml
+python3 OpenNMT-py/onmt/bin/train.py -data_config examples/onmt.dynamic.data_config.yaml -config examples/onmt.train.deep8fp16.yaml
 ```
 
 Before the training process, the `*.vocab.pt` together with `*.transform.pt` will be dumpped to `-save_data` with configurations specified in `-data_config` yaml file. We'll also generate transformed samples for verifying the examples that are going to be used in training if specifying `-n_sample`.

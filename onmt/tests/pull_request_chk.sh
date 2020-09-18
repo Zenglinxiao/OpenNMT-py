@@ -75,7 +75,7 @@ rm -r $TMP_OUT_DIR/sample
 echo "[+] Doing Training test..."
 
 echo -n "  [+] Testing NMT training..."
-PYTHONPATH=${PROJECT_ROOT}:${PYTHONPATH} ${PYTHON} onmt/dynamic/train.py \
+${PYTHON} onmt/bin/train.py \
             -data_config ${DATA_DIR}/data.yaml \
             -save_data $TMP_OUT_DIR/onmt.train.check \
             -src_vocab $TMP_OUT_DIR/onmt.vocab.src \
@@ -89,7 +89,7 @@ PYTHONPATH=${PROJECT_ROOT}:${PYTHONPATH} ${PYTHON} onmt/dynamic/train.py \
 echo "Succeeded" | tee -a ${LOG_FILE}
 
 echo -n "  [+] Testing NMT training w/ copy..."
-PYTHONPATH=${PROJECT_ROOT}:${PYTHONPATH} ${PYTHON} onmt/dynamic/train.py \
+${PYTHON} onmt/bin/train.py \
             -data_config ${DATA_DIR}/data.yaml \
             -save_data $TMP_OUT_DIR/onmt.train.check_copy \
             -src_vocab $TMP_OUT_DIR/onmt.vocab.src \
@@ -106,7 +106,7 @@ echo "Succeeded" | tee -a ${LOG_FILE}
 rm $TMP_OUT_DIR/onmt.train.check_copy*
 
 echo -n "  [+] Testing NMT training w/ align..."
-PYTHONPATH=${PROJECT_ROOT}:${PYTHONPATH} ${PYTHON} onmt/dynamic/train.py \
+${PYTHON} onmt/bin/train.py \
             -data_config ${DATA_DIR}/align_data.yaml \
             -save_data $TMP_OUT_DIR/onmt.train.check_align \
             -src_vocab $TMP_OUT_DIR/onmt.vocab.src \
@@ -124,7 +124,7 @@ rm $TMP_OUT_DIR/onmt.train.check_align*
 rm $TMP_OUT_DIR/onmt.vocab*
 
 echo -n "  [+] Testing Graph Neural Network training..."
-PYTHONPATH=${PROJECT_ROOT}:${PYTHONPATH} ${PYTHON} onmt/dynamic/train.py \
+${PYTHON} onmt/bin/train.py \
             -data_config ${DATA_DIR}/ggnn_data.yaml \
             -save_data $TMP_OUT_DIR/onmt.train.check_ggnn \
             -src_seq_length 1000 -tgt_seq_length 30 \
