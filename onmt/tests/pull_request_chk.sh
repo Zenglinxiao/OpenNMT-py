@@ -60,7 +60,7 @@ echo "Succeeded" | tee -a ${LOG_FILE}
 # Get Vocabulary test
 #
 echo -n "[+] Testing vocabulary building..."
-PYTHONPATH=${PROJECT_ROOT}:${PYTHONPATH} ${PYTHON} onmt/dynamic/build_vocab.py \
+PYTHONPATH=${PROJECT_ROOT}:${PYTHONPATH} ${PYTHON} onmt/bin/build_vocab.py \
             -data_config ${DATA_DIR}/data.yaml \
             -save_data $TMP_OUT_DIR/onmt \
             -src_vocab '' \
