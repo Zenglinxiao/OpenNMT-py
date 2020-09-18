@@ -63,4 +63,13 @@ class DynamicArgumentParser(ArgumentParser):
             _transforms = set(corpus['transforms'])
             if len(_transforms) != 0:
                 all_transforms.update(_transforms)
+        if hasattr(opt, 'lambda_align') and opt.lambda_align > 0.0:
+            if not all_transforms.isdisjoint(
+                    {'sentencepiece', 'bpe', 'onmt_tokenize'}):
+                raise ValueError('lambda_align is not compatible with'
+                                 ' on-the-fly tokenization.')
+            if not all_transforms.isdisjoint(
+                    {'tokendrop', 'prefix', 'bart'}):
+                raise ValueError('lambda_align is not compatible yet with'
+                                 ' potentiel token deletion/addition.')
         opt._all_transform = all_transforms
