@@ -44,12 +44,12 @@ class DynamicArgumentParser(ArgumentParser):
                 corpus['path_align'] = None
             else:
                 cls._validate_file(path_align, info=f'{cname}/path_align')
-            # Check language: will be used when use prefix transform
-            src_lang = corpus.get('src_lang', None)
-            tgt_lang = corpus.get('tgt_lang', None)
-            if src_lang is None or tgt_lang is None:
+            # Check prefix: will be used when use prefix transform
+            src_prefix = corpus.get('src_prefix', None)
+            tgt_prefix = corpus.get('tgt_prefix', None)
+            if src_prefix is None or tgt_prefix is None:
                 if 'prefix' in corpus['transforms']:
-                    raise ValueError(f'Corpus {cname} lang info are required.')
+                    raise ValueError(f'Corpus {cname} prefix are required.')
             # Check weight
             weight = corpus.get('weight', None)
             if weight is None:
