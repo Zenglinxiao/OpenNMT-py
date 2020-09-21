@@ -21,7 +21,7 @@ def get_default_opts():
     dynamic_prepare_opts(parser)
 
     default_opts = [
-        '-data_config', 'data/data.yaml',
+        '-config', 'data/data.yaml',
         '-save_data', SAVE_DATA_PREFIX,
         '-src_vocab', 'data/vocab-train.src',
         '-tgt_vocab', 'data/vocab-train.tgt',
