@@ -12,7 +12,7 @@ from onmt.train_single import main as single_main, get_train_iter
 from onmt.dynamic.parse import DynamicArgumentParser
 from onmt.dynamic.opts import dynamic_train_opts
 from onmt.dynamic.corpus import save_transformed_sample
-from onmt.dynamic.vocab import build_dynamic_fields, save_fields
+from onmt.dynamic.fields import build_dynamic_fields, save_fields
 from onmt.dynamic.transforms import make_transforms, save_transforms, \
     get_specials, get_transforms_cls
 

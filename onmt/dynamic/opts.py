@@ -19,7 +19,7 @@ def _dynamic_corpus_opts(parser):
                    "Can be specified in each corpus of data to override.")
 
 
-def _dynamic_vocab_opts(parser, build_vocab_only=False):
+def _dynamic_fields_opts(parser, build_vocab_only=False):
     """Options related to vocabulary and fields.
 
     Add all options relate to vocabulary or fields to parser.
@@ -85,7 +85,7 @@ def dynamic_prepare_opts(parser, build_vocab_only=False):
     """
     config_opts(parser)
     _dynamic_corpus_opts(parser)
-    _dynamic_vocab_opts(parser, build_vocab_only=build_vocab_only)
+    _dynamic_fields_opts(parser, build_vocab_only=build_vocab_only)
     _dynamic_transform_opts(parser)
     parser.add_argument(
         '-n_sample', '--n_sample',
