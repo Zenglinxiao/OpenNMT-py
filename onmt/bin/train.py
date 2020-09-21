@@ -22,8 +22,7 @@ torch.multiprocessing.set_sharing_strategy('file_system')
 
 def prepare_fields_transforms(opt):
     """Prepare or dump fields & transforms before training."""
-    DynamicArgumentParser.validate_dynamic_corpus(opt)
-    DynamicArgumentParser.get_all_transform(opt)
+    DynamicArgumentParser.validate_prepare_opts(opt)
 
     transforms_cls = get_transforms_cls(opt._all_transform)
     specials = get_specials(opt, transforms_cls)

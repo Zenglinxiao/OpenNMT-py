@@ -20,8 +20,7 @@ def build_vocab_main(opts):
     ```
     """
 
-    DynamicArgumentParser.validate_dynamic_corpus(opts)
-    DynamicArgumentParser.get_all_transform(opts)
+    DynamicArgumentParser.validate_prepare_opts(opts)
     assert opts.n_sample > 1, f"Illegal argument n_sample={opts.n_sample}."
 
     logger = init_logger()
