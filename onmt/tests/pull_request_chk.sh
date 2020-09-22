@@ -95,7 +95,6 @@ ${PYTHON} onmt/bin/train.py \
             -tgt_vocab $TMP_OUT_DIR/onmt.vocab.tgt \
             -src_vocab_size 1000 \
             -tgt_vocab_size 1000 \
-            -dynamic_dict \
             -rnn_size 2 -batch_size 10 \
             -word_vec_size 5 -report_every 5        \
             -rnn_size 10 -train_steps 10 \
