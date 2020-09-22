@@ -90,7 +90,9 @@ def dynamic_prepare_opts(parser, build_vocab_only=False):
     parser.add_argument(
         '-n_sample', '--n_sample',
         type=int, default=(5000 if build_vocab_only else -1),
-        help="Show this number of transformed samples from each corpus.")
+        help=("Build vocab using this number of transformed samples/corpus."
+              if build_vocab_only else
+              "Stop after save this number of transformed samples/corpus."))
 
     if build_vocab_only:
         _add_reproducibility_opts(parser)
