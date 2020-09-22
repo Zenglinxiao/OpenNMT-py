@@ -156,6 +156,17 @@ def build_corpora_iters(corpora, transforms, corpora_info, is_train=False,
 
 def save_transformed_sample(opts, transforms, n_sample=3, build_vocab=False):
     """Save transformed data sample as specified in opts."""
+
+    if n_sample == -1:
+        logger.info(f"n_sample={n_sample}: Save full transformed corpus.")
+    elif n_sample == 0:
+        logger.info(f"n_sample={n_sample}: no sample will be saved.")
+        return
+    elif n_sample > 0:
+        logger.info(f"Save {n_sample} transformed example/corpus.")
+    else:
+        raise ValueError(f"n_sample should >= -1, get {n_sample}.")
+
     from onmt.dynamic.iterator import DatasetAdapter
     corpora = get_corpora(opts, is_train=True)
     if build_vocab:
@@ -182,7 +193,7 @@ def save_transformed_sample(opts, transforms, n_sample=3, build_vocab=False):
                     counter_tgt.update(tgt_line.split(' '))
                 f_src.write(src_line + '\n')
                 f_tgt.write(tgt_line + '\n')
-                if i >= n_sample:
+                if n_sample > 0 and i >= n_sample:
                     break
     if build_vocab:
         return counter_src, counter_tgt

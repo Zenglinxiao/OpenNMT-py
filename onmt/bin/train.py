@@ -34,9 +34,9 @@ def prepare_fields_transforms(opt):
 
     transforms = make_transforms(opt, transforms_cls, fields)
     save_transforms(opt, transforms)
-    if opt.n_sample > 1:
+    if opt.n_sample != 0:
         logger.warning(
-            "`-n_sample` > 1: Training will not be started. "
+            "`-n_sample` != 0: Training will not be started. "
             f"Stop after saving {opt.n_sample} samples/corpus.")
         save_transformed_sample(opt, transforms, n_sample=opt.n_sample)
         sys.exit("Sample saved, please check it before restart training.")

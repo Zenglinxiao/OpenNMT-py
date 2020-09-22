@@ -40,19 +40,22 @@ class TestData(unittest.TestCase):
         self.opt = default_opts
 
     def dataset_build(self, opt):
-        prepare_fields_transforms(opt)
-
-        # Remove the generated *pt files.
-        for pt in glob.glob(SAVE_DATA_PREFIX + '*.pt'):
-            os.remove(pt)
-        # Remove the generated data samples
-        sample_path = os.path.join(
-            os.path.dirname(self.opt.save_data),
-            CorpusName.SAMPLE)
-        if os.path.exists(sample_path):
-            for f in glob.glob(sample_path + '/*'):
-                os.remove(f)
-            os.rmdir(sample_path)
+        try:
+            prepare_fields_transforms(opt)
+        except SystemExit as err:
+            print(err)
+        finally:
+            # Remove the generated *pt files.
+            for pt in glob.glob(SAVE_DATA_PREFIX + '*.pt'):
+                os.remove(pt)
+            # Remove the generated data samples
+            sample_path = os.path.join(
+                os.path.dirname(self.opt.save_data),
+                CorpusName.SAMPLE)
+            if os.path.exists(sample_path):
+                for f in glob.glob(sample_path + '/*'):
+                    os.remove(f)
+                os.rmdir(sample_path)
 
 
 def _add_test(param_setting, methodname):
@@ -96,7 +99,7 @@ test_databuild = [[],
                   [('tgt_seq_length_trunc', 5000)],
                   [('dynamic_dict', True)],
                   [('share_vocab', True)],
-                  [('n_sample', True)]
+                  [('n_sample', 30)]
                   ]
 
 for p in test_databuild:
