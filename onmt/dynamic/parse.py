@@ -2,6 +2,7 @@
 import os
 from onmt.utils.parse import ArgumentParser
 from onmt.utils.logging import logger
+from onmt.constants import CorpusName
 
 
 class DynamicArgumentParser(ArgumentParser):
@@ -53,8 +54,9 @@ class DynamicArgumentParser(ArgumentParser):
             # Check weight
             weight = corpus.get('weight', None)
             if weight is None:
-                logger.warning(f"Corpus {cname}'s weight should be given."
-                               " We default it to 1 for you.")
+                if cname != CorpusName.VALID:
+                    logger.warning(f"Corpus {cname}'s weight should be given."
+                                   " We default it to 1 for you.")
                 corpus['weight'] = 1
         logger.info(f"Parsed {len(corpora)} corpora from -data.")
         opt.data = corpora
