@@ -44,6 +44,11 @@ class TestData(unittest.TestCase):
             prepare_fields_transforms(opt)
         except SystemExit as err:
             print(err)
+        except IOError as err:
+            if opt.skip_empty_level != 'error':
+                raise err
+            else:
+                print(f"Catched IOError: {err}")
         finally:
             # Remove the generated *pt files.
             for pt in glob.glob(SAVE_DATA_PREFIX + '*.pt'):
@@ -99,7 +104,9 @@ test_databuild = [[],
                   [('tgt_seq_length_trunc', 5000)],
                   [('dynamic_dict', True)],
                   [('share_vocab', True)],
-                  [('n_sample', 30)]
+                  [('n_sample', 30)],
+                  [('n_sample', 30),
+                   ('skip_empty_level', 'error')]
                   ]
 
 for p in test_databuild:

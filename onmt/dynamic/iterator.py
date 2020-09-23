@@ -152,6 +152,7 @@ class DynamicDatasetIter(object):
         sort_key (function): functions define how to sort examples;
         bucket_size (int): accum this number of examples in a dynamic dataset;
         pool_factor (int): accum this number of batch before sorting;
+        skip_empty_level (str): security level when encouter empty line;
         stride (int): iterate data files with this stride;
         offset (int): iterate data files with this offset.
 
@@ -162,7 +163,8 @@ class DynamicDatasetIter(object):
 
     def __init__(self, corpora, corpora_info, transforms, fields, is_train,
                  batch_size, batch_size_fn, batch_size_multiple, sort_key,
-                 bucket_size=2048, pool_factor=8192, stride=1, offset=0):
+                 bucket_size=2048, pool_factor=8192,
+                 skip_empty_level='warning', stride=1, offset=0):
         self.corpora = corpora
         self.transforms = transforms
         self.fields = fields
@@ -180,6 +182,10 @@ class DynamicDatasetIter(object):
             raise ValueError(f"Invalid argument for stride={stride}.")
         self.stride = stride
         self.offset = offset
+        if skip_empty_level not in ['silent', 'warning', 'error']:
+            raise ValueError(
+                f"Invalid argument skip_empty_level={skip_empty_level}")
+        self.skip_empty_level = skip_empty_level
 
     @classmethod
     def from_opts(cls, corpora, transforms, fields, opts, is_train,
@@ -197,6 +203,7 @@ class DynamicDatasetIter(object):
             corpora, opts.data, transforms, fields, is_train,
             batch_size, batch_size_fn, batch_size_multiple, sort_key,
             bucket_size=opts.bucket_size, pool_factor=opts.pool_factor,
+            skip_empty_level=opts.skip_empty_level,
             stride=stride, offset=offset
         )
 
@@ -204,6 +211,7 @@ class DynamicDatasetIter(object):
         datasets_iterables = build_corpora_iters(
             self.corpora, self.transforms,
             self.corpora_info, self.is_train,
+            skip_empty_level=self.skip_empty_level,
             stride=self.stride, offset=self.offset)
         self.dataset_adapter = DatasetAdapter(self.fields, self.is_train)
         datasets_weights = {

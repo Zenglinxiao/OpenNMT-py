@@ -11,6 +11,12 @@ def _dynamic_corpus_opts(parser):
               help='data configuration list.')
     group.add('-save_data', '--save_data', required=True,
               help='Output directory for data saving path.')
+    group.add('-skip_empty_level', '--skip_empty_level', default='warning',
+              choices=['silent', 'warning', 'error'],
+              help="Security level when encounter empty examples."
+              "silent: silently ignore/skip empty example;"
+              "warning: warning when ignore/skip empty example;"
+              "error: raise error & stop excution when encouter empty.)")
     group.add('-overwrite', '--overwrite', action="store_true",
               help="Overwrite existing shards if any.")
     group.add('-transforms', '--transforms', default=[], nargs='+',
