@@ -28,6 +28,7 @@ def get_default_opts():
     ]
 
     opt = parser.parse_known_args(default_opts)[0]
+    DynamicArgumentParser.validate_prepare_opts(opt)
     return opt
 
 
