@@ -53,7 +53,7 @@ def prepare_fields_transforms(opt):
 
 
 def _init_train(opt):
-    """Common initilization stuff for all training replica."""
+    """Common initilization stuff for all training process."""
     DynamicArgumentParser.validate_prepare_opts(opt)
 
     if opt.train_from:
@@ -100,7 +100,7 @@ def train(opt):
     set_random_seed(opt.seed, False)
 
     checkpoint, fields, transforms_cls = _init_train(opt)
-    train_replica = partial(
+    train_process = partial(
         single_main,
         fields=fields,
         transforms_cls=transforms_cls,
@@ -122,7 +122,7 @@ def train(opt):
             q = mp.Queue(opt.queue_size)
             queues += [q]
             procs.append(mp.Process(target=consumer, args=(
-                train_replica, opt, device_id, error_queue, q, semaphore),
+                train_process, opt, device_id, error_queue, q, semaphore),
                 daemon=True))
             procs[device_id].start()
             logger.info(" Starting process pid: %d  " % procs[device_id].pid)
@@ -150,9 +150,9 @@ def train(opt):
             p.terminate()
 
     elif nb_gpu == 1:  # case 1 GPU only
-        train_replica(opt, device_id=0)
+        train_process(opt, device_id=0)
     else:   # case only CPU
-        train_replica(opt, device_id=-1)
+        train_process(opt, device_id=-1)
 
 
 def _get_parser():
