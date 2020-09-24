@@ -31,19 +31,24 @@ def prepare_fields_transforms(opt):
 
     fields = build_dynamic_fields(
         opt, src_specials=specials['src'], tgt_specials=specials['tgt'])
-    save_fields(opt, fields)
 
-    # prepare pretrained embeddings, if any
+    # maybe prepare pretrained embeddings, if any
     prepare_pretrained_embeddings(opt, fields)
 
-    transforms = make_transforms(opt, transforms_cls, fields)
-    save_transforms(opt, transforms)
+    if opt.dump_fields:
+        save_fields(fields, opt.save_data, overwrite=opt.overwrite)
+    if opt.dump_transforms or opt.n_sample != 0:
+        transforms = make_transforms(opt, transforms_cls, fields)
+    if opt.dump_transforms:
+        save_transforms(transforms, opt.save_data, overwrite=opt.overwrite)
     if opt.n_sample != 0:
         logger.warning(
             "`-n_sample` != 0: Training will not be started. "
             f"Stop after saving {opt.n_sample} samples/corpus.")
         save_transformed_sample(opt, transforms, n_sample=opt.n_sample)
-        sys.exit("Sample saved, please check it before restart training.")
+        logger.info(
+            "Sample saved, please check it before restart training.")
+        sys.exit()
     return fields, transforms_cls
 
 
