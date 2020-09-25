@@ -23,19 +23,31 @@ class TokenizerTransform(Transform):
                   help="Path of subword model for src (or shared).")
         group.add('-tgt_subword_model', '--tgt_subword_model',
                   help="Path of subword model for tgt.")
-
-        group.add('-subword_nbest', '--subword_nbest', type=int, default=1,
+        # subword regularization(or BPE dropout) options:
+        group.add('-src_subword_nbest', '--src_subword_nbest',
+                  type=int, default=1,
                   help="No of (n_best) candidate in subword regularization."
-                  "Valid for unigram sampling, invalid for BPE-dropout.")
-        group.add('-subword_alpha', '--subword_alpha', type=float, default=0,
-                  help="Smoothing param for sentencepiece unigram sampling,"
-                  "and dropout probability for BPE-dropout.")
+                  " Only valid for unigram sampling method (not for BPE).")
+        group.add('-tgt_subword_nbest', '--tgt_subword_nbest',
+                  type=int, default=1,
+                  help="No of (n_best) candidate in subword regularization."
+                  " Only valid for unigram sampling method (not for BPE).")
+        group.add('-src_subword_alpha', '--src_subword_alpha',
+                  type=float, default=0,
+                  help="Smoothing param of sentencepiece unigram sampling"
+                  " or dropout probability of BPE-dropout for src.")
+        group.add('-tgt_subword_alpha', '--tgt_subword_alpha',
+                  type=float, default=0,
+                  help="Smoothing param of sentencepiece unigram sampling"
+                  " or dropout probability of BPE-dropout for tgt.")
 
     @classmethod
     def _validate_options(cls, opts):
         """Extra checks for Subword options."""
-        assert 0 <= opts.subword_alpha <= 1, \
-            "subword_alpha should be in the range [0, 1]"
+        assert 0 <= opts.src_subword_alpha <= 1, \
+            "src_subword_alpha should be in the range [0, 1]"
+        assert 0 <= opts.tgt_subword_alpha <= 1, \
+            "tgt_subword_alpha should be in the range [0, 1]"
 
     def _parse_opts(self):
         raise NotImplementedError
@@ -45,8 +57,10 @@ class TokenizerTransform(Transform):
         self.share_vocab = self.opts.share_vocab
         self.src_subword_model = self.opts.src_subword_model
         self.tgt_subword_model = self.opts.tgt_subword_model
-        self.subword_nbest = self.opts.subword_nbest
-        self.alpha = self.opts.subword_alpha
+        self.src_subword_nbest = self.opts.src_subword_nbest
+        self.tgt_subword_nbest = self.opts.tgt_subword_nbest
+        self.src_subword_alpha = self.opts.src_subword_alpha
+        self.tgt_subword_alpha = self.opts.tgt_subword_alpha
 
     def __getstate__(self):
         """Pickling following for rebuild."""
@@ -62,9 +76,10 @@ class TokenizerTransform(Transform):
         """Return str represent key arguments for TokenizerTransform."""
         kwargs = {
             'share_vocab': self.share_vocab,
-            'alpha': self.alpha,
             'src_subword_model': self.src_subword_model,
-            'tgt_subword_model': self.tgt_subword_model
+            'tgt_subword_model': self.tgt_subword_model,
+            'src_subword_alpha': self.src_subword_alpha,
+            'tgt_subword_alpha': self.tgt_subword_alpha
         }
         return ', '.join([f'{kw}={arg}' for kw, arg in kwargs.items()])
 
@@ -103,15 +118,19 @@ class SentencePieceTransform(TokenizerTransform):
         """Do sentencepiece subword tokenize."""
         sp_model = self.load_models[side]
         sentence = ' '.join(tokens)
-        if is_train is False or self.subword_nbest in [0, 1]:
+        nbest_size = self.tgt_subword_nbest if side == 'tgt' else \
+            self.src_subword_nbest
+        alpha = self.tgt_subword_alpha if side == 'tgt' else \
+            self.src_subword_alpha
+        if is_train is False or nbest_size in [0, 1]:
             # derterministic subwording
             segmented = sp_model.encode(sentence, out_type=str)
         else:
-            # subword sampling when subword_nbest > 1 or -1
+            # subword sampling when nbest_size > 1 or -1
             # alpha should be 0.0 < alpha < 1.0
             segmented = sp_model.encode(
                 sentence, out_type=str, enable_sampling=True,
-                alpha=self.alpha, nbest_size=self.subword_nbest)
+                alpha=alpha, nbest_size=nbest_size)
         return segmented
 
     def apply(self, example, is_train=False, stats=None, **kwargs):
@@ -128,7 +147,10 @@ class SentencePieceTransform(TokenizerTransform):
     def _repr_args(self):
         """Return str represent key arguments for class."""
         kwargs_str = super()._repr_args()
-        return kwargs_str + ', subword_nbest={}'.format(self.subword_nbest)
+        additional_str = 'src_subword_nbest={}, tgt_subword_nbest={}'.format(
+            self.src_subword_nbest, self.tgt_subword_nbest
+        )
+        return kwargs_str + ', ' + additional_str
 
 
 @register_transform(name='bpe')
@@ -140,7 +162,8 @@ class BPETransform(TokenizerTransform):
 
     def _parse_opts(self):
         self._set_subword_opts()
-        self.dropout = self.alpha
+        self.dropout = {'src': self.src_subword_alpha,
+                        'tgt': self.tgt_subword_alpha}
 
     def warm_up(self, vocabs=None):
         """Load subword models."""
@@ -164,7 +187,7 @@ class BPETransform(TokenizerTransform):
     def _tokenize(self, tokens, side='src', is_train=False):
         """Do bpe subword tokenize."""
         bpe_model = self.load_models[side]
-        dropout = self.dropout if is_train else 0
+        dropout = self.dropout[side] if is_train else 0
         segmented = bpe_model.segment_tokens(tokens, dropout=dropout)
         return segmented
 
@@ -202,19 +225,27 @@ class ONMTTokenizerTransform(TokenizerTransform):
                   type=str, default='none',
                   choices=['none', 'sentencepiece', 'bpe'],
                   help="Type of subword model for tgt in onmttok.")
-        group.add('-onmttok_kwargs', '--onmttok_kwargs', type=str,
+        group.add('-src_onmttok_kwargs', '--src_onmttok_kwargs', type=str,
                   default="{'mode': 'none'}",
-                  help="Accept any OpenNMT Tokenizer's options in dict string,"
+                  help="Other pyonmttok options for src in dict string, "
+                  "except subword related options listed earlier.")
+        group.add('-tgt_onmttok_kwargs', '--tgt_onmttok_kwargs', type=str,
+                  default="{'mode': 'none'}",
+                  help="Other pyonmttok options for tgt in dict string, "
                   "except subword related options listed earlier.")
 
     @classmethod
     def _validate_options(cls, opts):
         """Extra checks for OpenNMT Tokenizer options."""
         super()._validate_options(opts)
-        kwargs_dict = eval(opts.onmttok_kwargs)
-        if not isinstance(kwargs_dict, dict):
-            raise ValueError(f"-onmttok_kwargs is not a dict valid string.")
-        opts.onmttok_kwargs = kwargs_dict
+        src_kwargs_dict = eval(opts.src_onmttok_kwargs)
+        tgt_kwargs_dict = eval(opts.tgt_onmttok_kwargs)
+        if not isinstance(src_kwargs_dict, dict):
+            raise ValueError(f"-src_onmttok_kwargs isn't a dict valid string.")
+        if not isinstance(tgt_kwargs_dict, dict):
+            raise ValueError(f"-tgt_onmttok_kwargs isn't a dict valid string.")
+        opts.src_onmttok_kwargs = src_kwargs_dict
+        opts.tgt_onmttok_kwargs = tgt_kwargs_dict
 
     def _set_subword_opts(self):
         """Set all options relate to subword for OpenNMT/Tokenizer."""
@@ -224,18 +255,25 @@ class ONMTTokenizerTransform(TokenizerTransform):
 
     def _parse_opts(self):
         self._set_subword_opts()
-        logger.info("Parsed additional kwargs for OpenNMT Tokenizer {}".format(
-            self.opts.onmttok_kwargs))
-        self.other_kwargs = self.opts.onmttok_kwargs
+        logger.info("Parsed pyonmttok kwargs for src: {}".format(
+            self.opts.src_onmttok_kwargs))
+        logger.info("Parsed pyonmttok kwargs for tgt: {}".format(
+            self.opts.tgt_onmttok_kwargs))
+        self.src_other_kwargs = self.opts.src_onmttok_kwargs
+        self.tgt_other_kwargs = self.opts.tgt_onmttok_kwargs
 
     @classmethod
     def get_specials(cls, opts):
         src_specials, tgt_specials = set(), set()
-        if opts.onmttok_kwargs.get("case_markup", False):
+        if opts.src_onmttok_kwargs.get("case_markup", False):
             _case_specials = ['｟mrk_case_modifier_C｠',
                               '｟mrk_begin_case_region_U｠',
                               '｟mrk_end_case_region_U｠']
             src_specials.update(_case_specials)
+        if opts.tgt_onmttok_kwargs.get("case_markup", False):
+            _case_specials = ['｟mrk_case_modifier_C｠',
+                              '｟mrk_begin_case_region_U｠',
+                              '｟mrk_end_case_region_U｠']
             tgt_specials.update(_case_specials)
         return (set(), set())
 
@@ -245,14 +283,18 @@ class ONMTTokenizerTransform(TokenizerTransform):
             else self.src_subword_type
         subword_model = self.tgt_subword_model if side == 'tgt' \
             else self.src_subword_model
+        subword_nbest = self.tgt_subword_nbest if side == 'tgt' \
+            else self.src_subword_nbest
+        subword_alpha = self.tgt_subword_alpha if side == 'tgt' \
+            else self.src_subword_alpha
         kwopts = dict()
         if subword_type == 'bpe':
             kwopts['bpe_model_path'] = subword_model
-            kwopts['bpe_dropout'] = self.alpha
+            kwopts['bpe_dropout'] = subword_alpha
         elif subword_type == 'sentencepiece':
             kwopts['sp_model_path'] = subword_model
-            kwopts['sp_nbest_size'] = self.subword_nbest
-            kwopts['sp_alpha'] = self.alpha
+            kwopts['sp_nbest_size'] = subword_nbest
+            kwopts['sp_alpha'] = subword_alpha
         else:
             logger.warning('No subword method will be applied.')
         return kwopts
@@ -262,7 +304,7 @@ class ONMTTokenizerTransform(TokenizerTransform):
         import pyonmttok
         src_subword_kwargs = self._get_subword_kwargs(side='src')
         src_tokenizer = pyonmttok.Tokenizer(
-            **src_subword_kwargs, **self.other_kwargs
+            **src_subword_kwargs, **self.src_other_kwargs
         )
         if self.share_vocab:
             self.load_models = {
@@ -272,7 +314,7 @@ class ONMTTokenizerTransform(TokenizerTransform):
         else:
             tgt_subword_kwargs = self._get_subword_kwargs(side='tgt')
             tgt_tokenizer = pyonmttok.Tokenizer(
-                **tgt_subword_kwargs, **self.other_kwargs
+                **tgt_subword_kwargs, **self.tgt_other_kwargs
             )
             self.load_models = {
                 'src': src_tokenizer,
@@ -300,10 +342,10 @@ class ONMTTokenizerTransform(TokenizerTransform):
     def _repr_args(self):
         """Return str represent key arguments for class."""
         repr_str = '{}={}'.format('share_vocab', self.share_vocab)
-        for key, value in self.other_kwargs.items():
-            repr_str += ', {}={}'.format(key, value)
         repr_str += ', src_subword_kwargs={}'.format(
             self._get_subword_kwargs(side='src'))
+        repr_str += ', src_onmttok_kwargs={}'.format(self.src_other_kwargs)
         repr_str += ', tgt_subword_kwargs={}'.format(
             self._get_subword_kwargs(side='tgt'))
+        repr_str += ', tgt_onmttok_kwargs={}'.format(self.tgt_other_kwargs)
         return repr_str
